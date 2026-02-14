@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&amp;family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&amp;family=Caveat:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    html { height: 100%; scroll-behavior: smooth; }
+    body { height: 100%; margin: 0; }
+
+    :root {
+      --bg-deep: #0a0f0a;
+      --surface: #141e14;
+      --text-primary: #d4e4c8;
+      --accent-green: #4a7c59;
+      --accent-gold: #b8965a;
+    }
+
+    .font-heading { font-family: 'Cormorant Garamond', serif; }
+    .font-body { font-family: 'Libre Baskerville', serif; }
+    .font-quote { font-family: 'Caveat', cursive; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--accent-green); border-radius: 3px; }
+
+    /* Leaf SVG patterns */
+    .leaf-pattern {
+      position: absolute;
+      opacity: 0.04;
+      pointer-events: none;
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes gentleSway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes growLine {
+      from { width: 0; }
+      to { width: 80px; }
+    }
+    @keyframes leafDrift {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 0.06; }
+      25% { transform: translate(15px, -20px) rotate(15deg); opacity: 0.08; }
+      50% { transform: translate(-10px, -40px) rotate(-10deg); opacity: 0.06; }
+      75% { transform: translate(20px, -60px) rotate(20deg); opacity: 0.04; }
+      100% { transform: translate(0, -80px) rotate(0deg); opacity: 0; }
+    }
+
+    .anim-fade-up {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .anim-fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .anim-scale-in {
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .anim-scale-in.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .hero-loaded .hero-title { animation: fadeUp 1s ease forwards; }
+    .hero-loaded .hero-subtitle { animation: fadeUp 1s ease 0.2s forwards; opacity: 0; }
+    .hero-loaded .hero-quote { animation: fadeIn 1.2s ease 0.5s forwards; opacity: 0; }
+    .hero-loaded .hero-info { animation: fadeUp 1s ease 0.7s forwards; opacity: 0; }
+    .hero-loaded .hero-line { animation: growLine 1s ease 0.4s forwards; width: 0; }
+
+    /* Botanical card hover */
+    .botanical-card {
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .botanical-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, rgba(74,124,89,0.08) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .botanical-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 40px rgba(74,124,89,0.2);
+    }
+    .botanical-card:hover::before { opacity: 1; }
+
+    /* Section divider vine */
+    .vine-divider {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-green), var(--accent-gold), var(--accent-green), transparent);
+      opacity: 0.4;
+    }
+
+    /* Skill icon pulse */
+    .skill-icon {
+      transition: transform 0.3s ease, color 0.3s ease;
+    }
+    .botanical-card:hover .skill-icon {
+      color: var(--accent-gold);
+      transform: scale(1.1);
+    }
+
+    /* Floating leaves background */
+    .floating-leaf {
+      position: absolute;
+      pointer-events: none;
+      animation: leafDrift 8s ease-in-out infinite;
+    }
+
+    /* Nav dots */
+    .nav-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent-green);
+      background: transparent;
+      transition: background 0.3s ease, transform 0.3s ease;
+      cursor: pointer;
+    }
+    .nav-dot.active {
+      background: var(--accent-green);
+      transform: scale(1.3);
+    }
+
+    /* Project image placeholder */
+    .project-img-placeholder {
+      background: linear-gradient(135deg, #1a2e1a 0%, #0f1a0f 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .project-img-placeholder::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(45deg, transparent 30%, rgba(74,124,89,0.1) 50%, transparent 70%);
+    }
+
+    /* Project image */
+    .project-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Certificate shimmer */
+    .cert-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .cert-card::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent 40%, rgba(184,150,90,0.05) 50%, transparent 60%);
+      transform: rotate(0deg);
+      transition: transform 0.6s ease;
+    }
+    .cert-card:hover::after {
+      transform: rotate(180deg);
+    }
+
+    /* Section full height */
+    .section-full {
+      min-height: 100%;
+      position: relative;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full" style="background: var(--bg-deep); color: var(--text-primary);">
+  <div id="app-wrapper" class="w-full h-full overflow-auto" style="scroll-behavior: smooth;"><!-- Navigation Dots -->
+   <nav class="fixed right-4 top-1/2 transform -translate-y-1/2 z-50 flex flex-col gap-3" aria-label="Section navigation"><button class="nav-dot active" data-section="hero" aria-label="Go to Hero section" title="Home"></button> <button class="nav-dot" data-section="skills" aria-label="Go to Skills section" title="Skills"></button> <button class="nav-dot" data-section="projects" aria-label="Go to Projects section" title="Projects"></button> <button class="nav-dot" data-section="certificates" aria-label="Go to Certificates section" title="Certificates"></button> <button class="nav-dot" data-section="footer" aria-label="Go to Footer section" title="Footer"></button>
+   </nav><!-- ==================== HERO SECTION ==================== -->
+   <section id="hero" class="section-full w-full flex items-center justify-center relative overflow-hidden"><!-- Background botanical elements -->
+    <div class="absolute inset-0 pointer-events-none">
+     <svg class="floating-leaf absolute top-[10%] left-[8%]" width="60" height="80" viewbox="0 0 60 80" style="animation-delay: 0s;"><path d="M30 0 C10 20 0 50 30 80 C60 50 50 20 30 0Z" fill="none" stroke="#4a7c59" stroke-width="1" opacity="0.15" /> <path d="M30 10 L30 70" stroke="#4a7c59" stroke-width="0.5" opacity="0.1" />
+     </svg>
+     <svg class="floating-leaf absolute top-[20%] right-[12%]" width="45" height="65" viewbox="0 0 45 65" style="animation-delay: 2s;"><path d="M22 0 C8 15 0 38 22 65 C45 38 37 15 22 0Z" fill="none" stroke="#b8965a" stroke-width="1" opacity="0.12" />
+     </svg>
+     <svg class="floating-leaf absolute bottom-[15%] left-[15%]" width="50" height="70" viewbox="0 0 50 70" style="animation-delay: 4s;"><path d="M25 0 C8 18 0 42 25 70 C50 42 42 18 25 0Z" fill="none" stroke="#4a7c59" stroke-width="1" opacity="0.1" />
+     </svg>
+     <svg class="floating-leaf absolute bottom-[25%] right-[8%]" width="40" height="55" viewbox="0 0 40 55" style="animation-delay: 6s;"><path d="M20 0 C6 14 0 32 20 55 C40 32 34 14 20 0Z" fill="none" stroke="#b8965a" stroke-width="0.8" opacity="0.1" />
+     </svg><!-- Radial gradient overlay -->
+     <div class="absolute inset-0" style="background: radial-gradient(ellipse at 50% 40%, rgba(74,124,89,0.08) 0%, transparent 70%);"></div>
+    </div>
+    <div class="relative z-10 text-center px-6 max-w-3xl mx-auto hero-loaded"><!-- Decorative top leaf -->
+     <div class="flex justify-center mb-6">
+      <svg width="40" height="50" viewbox="0 0 40 50" style="animation: gentleSway 4s ease-in-out infinite;"><path d="M20 0 C6 12 0 30 20 50 C40 30 34 12 20 0Z" fill="#4a7c59" opacity="0.3" /> <path d="M20 8 L20 42" stroke="#4a7c59" stroke-width="0.8" opacity="0.4" />
+      </svg>
+     </div>
+     <h1 id="el-hero-title" class="hero-title font-heading text-5xl md:text-7xl font-light tracking-wide" style="color: var(--text-primary); line-height: 1.15;">Digital Botanical Garden</h1>
+     <div class="hero-line mx-auto my-6" style="height: 1px; background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);"></div>
+     <p id="el-hero-subtitle" class="hero-subtitle font-body text-base md:text-lg tracking-widest uppercase" style="color: var(--accent-green); letter-spacing: 0.25em;">Full Stack Developer - Nory F</p>
+     <blockquote class="hero-quote mt-10 px-4">
+      <p class="font-quote text-2xl md:text-3xl italic" style="color: var(--accent-gold); line-height: 1.4;">"<span id="el-hero-quote">The best error message is the one that never shows up.</span>"</p><cite class="font-body text-sm mt-3 block not-italic" style="color: rgba(212,228,200,0.5);"> — <span id="el-hero-quote-author">Thomas Fuchs</span> </cite>
+     </blockquote>
+     <div class="hero-info mt-12 flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10">
+      <div class="text-center">
+       <p class="font-body text-xs uppercase tracking-wider" style="color: rgba(212,228,200,0.4);">University GPA</p>
+       <p id="el-hero-gpa" class="font-heading text-xl font-semibold" style="color: var(--accent-gold);">4.97 / 5</p>
+      </div>
+      <div class="text-center">
+       <p class="font-body text-xs uppercase tracking-wider" style="color: rgba(212,228,200,0.4);">Major</p>
+       <p id="el-hero-major" class="font-heading text-lg" style="color: var(--accent-gold);">Programming &amp; Computer Science</p>
+      </div>
+     </div><!-- Scroll indicator -->
+     <div class="mt-16" style="animation: float 3s ease-in-out infinite;">
+      <svg width="24" height="36" viewbox="0 0 24 36" fill="none" class="mx-auto"><rect x="1" y="1" width="22" height="34" rx="11" stroke="#4a7c59" stroke-width="1.5" opacity="0.4" /> <circle cx="12" cy="10" r="2.5" fill="#4a7c59" opacity="0.6">
+        <animate attributename="cy" values="10;22;10" dur="2s" repeatcount="indefinite" />
+        <animate attributename="opacity" values="0.6;0.2;0.6" dur="2s" repeatcount="indefinite" />
+       </circle>
+      </svg>
+     </div>
+    </div>
+   </section><!-- Vine divider -->
+   <div class="vine-divider w-full"></div><!-- ==================== SKILLS SECTION ==================== -->
+   <section id="skills" class="section-full w-full flex flex-col items-center justify-center relative py-20 px-6">
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse at 30% 60%, rgba(74,124,89,0.06) 0%, transparent 60%);"></div>
+    <div class="relative z-10 w-full max-w-5xl mx-auto">
+     <div class="text-center mb-16 anim-fade-up">
+      <p class="font-body text-xs uppercase tracking-widest mb-3" style="color: var(--accent-green); letter-spacing: 0.3em;">What I Grow</p>
+      <h2 id="el-skills-heading" class="font-heading text-4xl md:text-5xl font-light" style="color: var(--text-primary);">Skills</h2>
+      <div class="mx-auto mt-4" style="width: 60px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);"></div>
+     </div>
+     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 anim-fade-up" style="transition-delay: 0.2s;"><!-- Skill Card 1: Frontend -->
+      <div class="botanical-card rounded-xl p-6" style="background: var(--surface); border: 1px solid rgba(74,124,89,0.15);">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="skill-icon w-10 h-10 rounded-lg flex items-center justify-center" style="background: rgba(74,124,89,0.15); color: var(--accent-green);">
+         <svg width="20" height="20" viewbox="0 0 20 20" fill="none">
+          <path d="M3 4L7 10L3 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /><path d="M10 16H17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+         </svg>
+        </div>
+        <h3 class="font-heading text-xl font-medium" style="color: var(--text-primary);">Frontend</h3>
+       </div>
+       <div class="flex flex-wrap gap-2"><span class="font-body text-xs px-3 py-1.5 rounded-full" style="background: rgba(74,124,89,0.12); color: var(--accent-green);">HTML</span> <span class="font-body text-xs px-3 py-1.5 rounded-full" style="background: rgba(74,124,89,0.12); color: var(--accent-green);">CSS</span> <span class="font-body text-xs px-3 py-1.5 rounded-full" style="background: rgba(74,124,89,0.12); color: var(--accent-green);">JavaScript</span>
+       </div>
+      </div><!-- Skill Card 2: Frameworks -->
+      <div class="botanical-card rounded-xl p-6" style="background: var(--surface); border: 1px solid rgba(74,124,89,0.15);">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="skill-icon w-10 h-10 rounded-lg flex items-center justify-center" style="background: rgba(184,150,90,0.15); color: var(--accent-gold);">
+         <svg width="20" height="20" viewbox="0 0 20 20" fill="none">
+          <rect x="2" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.3" /><rect x="11" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.3" /><rect x="2" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.3" /><rect x="11" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.3" />
+         </svg>
+        </div>
+        <h3 class="font-heading text-xl font-medium" style="color: var(--text-primary);">Frameworks</h3>
+       </div>
+       <div class="flex flex-wrap gap-2"><span class="font-body text-xs px-3 py-1.5 rounded-full" style="background: rgba(184,150,90,0.12); color: var(--accent-gold);">React</span> <span class="font-body text-xs px-3 py-1.5 rounded-full" style="background: rgba(184,150,90,0.12); color: var(--accent-gold);">Vite</span> <span class="font-body text-xs px-3 py-1.5 rounded-full" style="background: rgba(184,150,90,0.12); color: var(--accent-gold);">Tailwind</span>
+       </div>
+      </div><!-- Skill Card 3: Backend -->
+      <div class="botanical-card rounded-xl p-6" style="background: var(--surface); border: 1px solid rgba(74,124,89,0.15);">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="skill-icon w-10 h-10 rounded-lg flex items-center justify-center" style="background: rgba(74,124,89,0.15); color: var(--accent-green);">
+         <svg width="20" height="20" viewbox="0 0 20 20" fill="none">
+          <ellipse cx="10" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="1.3" /><path d="M3 6v4c0 1.66 3.13 3 7 3s7-1.34 7-3V6" stroke="currentColor" stroke-width="1.3" /><path d="M3 10v4c0 1.66 3.13 3 7 3s7-1.34 7-3v-4" stroke="currentColor" stroke-width="1.3" />
+         </svg>
+        </div>
+        <h3 class="font-heading text-xl font-medium" style="color: var(--text-primary);">Backend</h3>
+       </div>
+       <div class="flex flex-wrap gap-2"><span class="font-body text-xs px-3 py-1.5 rounded-full" style="background: rgba(74,124,89,0.12); color: var(--accent-green);">Node.js</span> <span class="font-body text-xs px-3 py-1.5 rounded-full" style="background: rgba(74,124,89,0.12); color: var(--accent-green);">Express</span> <span class="font-body text-xs px-3 py-1.5 rounded-full" style="background: rgba(74,124,89,0.12); color: var(--accent-green);">MongoDB</span>
+       </div>
+      </div><!-- Skill Card 4: AI/ML -->
+      <div class="botanical-card rounded-xl p-6" style="background: var(--surface); border: 1px solid rgba(74,124,89,0.15);">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="skill-icon w-10 h-10 rounded-lg flex items-center justify-center" style="background: rgba(184,150,90,0.15); color: var(--accent-gold);">
+         <svg width="20" height="20" viewbox="0 0 20 20" fill="none">
+          <circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.3" /><path d="M10 3v2M10 15v2M3 10h2M15 10h2M5.05 5.05l1.41 1.41M13.54 13.54l1.41 1.41M5.05 14.95l1.41-1.41M13.54 6.46l1.41-1.41" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+         </svg>
+        </div>
+        <h3 class="font-heading text-xl font-medium" style="color: var(--text-primary);">AI &amp; ML</h3>
+       </div>
+       <div class="flex flex-wrap gap-2"><span class="font-body text-xs px-3 py-1.5 rounded-full" style="background: rgba(184,150,90,0.12); color: var(--accent-gold);">Python</span> <span class="font-body text-xs px-3 py-1.5 rounded-full" style="background: rgba(184,150,90,0.12); color: var(--accent-gold);">AI</span> <span class="font-body text-xs px-3 py-1.5 rounded-full" style="background: rgba(184,150,90,0.12); color: var(--accent-gold);">Machine Learning</span>
+       </div>
+      </div><!-- Skill Card 5: Security -->
+      <div class="botanical-card rounded-xl p-6" style="background: var(--surface); border: 1px solid rgba(74,124,89,0.15);">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="skill-icon w-10 h-10 rounded-lg flex items-center justify-center" style="background: rgba(74,124,89,0.15); color: var(--accent-green);">
+         <svg width="20" height="20" viewbox="0 0 20 20" fill="none">
+          <path d="M10 2L3 6v5c0 4.42 3 7.5 7 9 4-1.5 7-4.58 7-9V6L10 2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" /><path d="M7 10l2 2 4-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+         </svg>
+        </div>
+        <h3 class="font-heading text-xl font-medium" style="color: var(--text-primary);">Security</h3>
+       </div>
+       <div class="flex flex-wrap gap-2"><span class="font-body text-xs px-3 py-1.5 rounded-full" style="background: rgba(74,124,89,0.12); color: var(--accent-green);">Cybersecurity</span> <span class="font-body text-xs px-3 py-1.5 rounded-full" style="background: rgba(74,124,89,0.12); color: var(--accent-green);">Basics</span>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Vine divider -->
+   <div class="vine-divider w-full"></div><!-- ==================== PROJECTS SECTION ==================== -->
+   <section id="projects" class="section-full w-full flex flex-col items-center justify-center relative py-20 px-6">
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse at 70% 40%, rgba(184,150,90,0.05) 0%, transparent 60%);"></div>
+    <div class="relative z-10 w-full max-w-5xl mx-auto">
+     <div class="text-center mb-16 anim-fade-up">
+      <p class="font-body text-xs uppercase tracking-widest mb-3" style="color: var(--accent-gold); letter-spacing: 0.3em;">What I've Built</p>
+      <h2 id="el-projects-heading" class="font-heading text-4xl md:text-5xl font-light" style="color: var(--text-primary);">Projects</h2>
+      <div class="mx-auto mt-4" style="width: 60px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);"></div>
+     </div>
+     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 anim-fade-up" style="transition-delay: 0.2s;"><!-- Project 1: Animal Care -->
+      <div class="botanical-card rounded-xl overflow-hidden" style="background: var(--surface); border: 1px solid rgba(74,124,89,0.15);">
+       <div class="relative h-48 w-full bg-gradient-to-br from-[#1a2e1a] to-[#0f1a0f]"><img src="assets/caro1.png" alt="Animal Care Website" loading="lazy" class="project-image" onerror="this.style.display='none'; this.parentElement.querySelector('.fallback-svg').style.display='flex';">
+        <div class="fallback-svg project-img-placeholder hidden">
+         <svg width="80" height="80" viewbox="0 0 80 80" fill="none" style="position: relative; z-index: 2;"><path d="M25 20c-5 0-10 5-10 12s4 10 10 10" stroke="#4a7c59" stroke-width="1.5" opacity="0.6" /> <path d="M55 20c5 0 10 5 10 12s-4 10-10 10" stroke="#4a7c59" stroke-width="1.5" opacity="0.6" /> <circle cx="40" cy="45" r="15" stroke="#4a7c59" stroke-width="1.5" opacity="0.5" /> <circle cx="35" cy="42" r="2" fill="#4a7c59" opacity="0.5" /> <circle cx="45" cy="42" r="2" fill="#4a7c59" opacity="0.5" /> <ellipse cx="40" cy="48" rx="3" ry="2" fill="#4a7c59" opacity="0.4" />
+         </svg>
+        </div>
+       </div>
+       <div class="p-6">
+        <h3 class="font-heading text-xl font-semibold mb-2" style="color: var(--text-primary);">Animal Care Website</h3>
+        <p class="font-body text-sm mb-4" style="color: rgba(212,228,200,0.6); line-height: 1.7;">A full-featured website for animal care and adoption.</p>
+        <div class="flex flex-wrap gap-1.5 mb-4"><span class="font-body text-xs px-2 py-1 rounded" style="background: rgba(74,124,89,0.1); color: var(--accent-green);">HTML</span> <span class="font-body text-xs px-2 py-1 rounded" style="background: rgba(74,124,89,0.1); color: var(--accent-green);">CSS</span> <span class="font-body text-xs px-2 py-1 rounded" style="background: rgba(74,124,89,0.1); color: var(--accent-green);">JavaScript</span> <span class="font-body text-xs px-2 py-1 rounded" style="background: rgba(74,124,89,0.1); color: var(--accent-green);">Responsive</span>
+        </div><a href="https://careo-noryf.kesug.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 font-body text-sm transition-colors duration-300" style="color: var(--accent-gold);"> Visit Project 
+         <svg width="14" height="14" viewbox="0 0 14 14" fill="none">
+          <path d="M3 11L11 3M11 3H5M11 3v6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+         </svg></a>
+       </div>
+      </div><!-- Project 2: Library -->
+      <div class="botanical-card rounded-xl overflow-hidden" style="background: var(--surface); border: 1px solid rgba(74,124,89,0.15);">
+       <div class="relative h-48 w-full bg-gradient-to-br from-[#1a2e1a] to-[#0f1a0f]"><img src="assets/lipar1.png" alt="Library Website" loading="lazy" class="project-image" onerror="this.style.display='none'; this.parentElement.querySelector('.fallback-svg').style.display='flex';">
+        <div class="fallback-svg project-img-placeholder hidden">
+         <svg width="80" height="80" viewbox="0 0 80 80" fill="none" style="position: relative; z-index: 2;"><rect x="15" y="20" width="10" height="40" rx="1" stroke="#b8965a" stroke-width="1.2" opacity="0.5" /> <rect x="28" y="15" width="10" height="45" rx="1" stroke="#4a7c59" stroke-width="1.2" opacity="0.5" /> <rect x="41" y="22" width="10" height="38" rx="1" stroke="#b8965a" stroke-width="1.2" opacity="0.5" /> <rect x="54" y="18" width="10" height="42" rx="1" stroke="#4a7c59" stroke-width="1.2" opacity="0.5" /> <line x1="12" y1="62" x2="68" y2="62" stroke="#4a7c59" stroke-width="1" opacity="0.3" />
+         </svg>
+        </div>
+       </div>
+       <div class="p-6">
+        <h3 class="font-heading text-xl font-semibold mb-2" style="color: var(--text-primary);">Library Website</h3>
+        <p class="font-body text-sm mb-4" style="color: rgba(212,228,200,0.6); line-height: 1.7;">Interactive website for digital library resources.</p>
+        <div class="flex flex-wrap gap-1.5 mb-4"><span class="font-body text-xs px-2 py-1 rounded" style="background: rgba(184,150,90,0.1); color: var(--accent-gold);">React</span> <span class="font-body text-xs px-2 py-1 rounded" style="background: rgba(184,150,90,0.1); color: var(--accent-gold);">Tailwind</span> <span class="font-body text-xs px-2 py-1 rounded" style="background: rgba(184,150,90,0.1); color: var(--accent-gold);">UX/UI</span>
+        </div><a href="https://noryf.my.canva.site" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 font-body text-sm transition-colors duration-300" style="color: var(--accent-gold);"> Visit Project 
+         <svg width="14" height="14" viewbox="0 0 14 14" fill="none">
+          <path d="M3 11L11 3M11 3H5M11 3v6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+         </svg></a>
+       </div>
+      </div><!-- Project 3: Expense Tracker -->
+      <div class="botanical-card rounded-xl overflow-hidden" style="background: var(--surface); border: 1px solid rgba(74,124,89,0.15);">
+       <div class="relative h-48 w-full bg-gradient-to-br from-[#1a2e1a] to-[#0f1a0f]"><img src="assets/many1.png" alt="Monthly Expense Tracker" loading="lazy" class="project-image" onerror="this.style.display='none'; this.parentElement.querySelector('.fallback-svg').style.display='flex';">
+        <div class="fallback-svg project-img-placeholder hidden">
+         <svg width="80" height="80" viewbox="0 0 80 80" fill="none" style="position: relative; z-index: 2;"><rect x="15" y="15" width="50" height="50" rx="4" stroke="#4a7c59" stroke-width="1.2" opacity="0.4" /> <line x1="25" y1="55" x2="25" y2="35" stroke="#4a7c59" stroke-width="4" stroke-linecap="round" opacity="0.5" /> <line x1="35" y1="55" x2="35" y2="28" stroke="#b8965a" stroke-width="4" stroke-linecap="round" opacity="0.5" /> <line x1="45" y1="55" x2="45" y2="40" stroke="#4a7c59" stroke-width="4" stroke-linecap="round" opacity="0.5" /> <line x1="55" y1="55" x2="55" y2="22" stroke="#b8965a" stroke-width="4" stroke-linecap="round" opacity="0.5" />
+         </svg>
+        </div>
+       </div>
+       <div class="p-6">
+        <h3 class="font-heading text-xl font-semibold mb-2" style="color: var(--text-primary);">Monthly Expense Tracker</h3>
+        <p class="font-body text-sm mb-4" style="color: rgba(212,228,200,0.6); line-height: 1.7;">Track monthly expenses with charts and analytics.</p>
+        <div class="flex flex-wrap gap-1.5 mb-4"><span class="font-body text-xs px-2 py-1 rounded" style="background: rgba(74,124,89,0.1); color: var(--accent-green);">React</span> <span class="font-body text-xs px-2 py-1 rounded" style="background: rgba(74,124,89,0.1); color: var(--accent-green);">Vite</span> <span class="font-body text-xs px-2 py-1 rounded" style="background: rgba(74,124,89,0.1); color: var(--accent-green);">Chart.js</span> <span class="font-body text-xs px-2 py-1 rounded" style="background: rgba(74,124,89,0.1); color: var(--accent-green);">Node.js</span>
+        </div><a href="https://expense-tracker-eta-tawny.vercel.app" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 font-body text-sm transition-colors duration-300" style="color: var(--accent-gold);"> Visit Project 
+         <svg width="14" height="14" viewbox="0 0 14 14" fill="none">
+          <path d="M3 11L11 3M11 3H5M11 3v6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+         </svg></a>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Vine divider -->
+   <div class="vine-divider w-full"></div><!-- ==================== CERTIFICATES SECTION ==================== -->
+   <section id="certificates" class="section-full w-full flex flex-col items-center justify-center relative py-20 px-6">
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse at 40% 50%, rgba(184,150,90,0.05) 0%, transparent 60%);"></div>
+    <div class="relative z-10 w-full max-w-5xl mx-auto">
+     <div class="text-center mb-16 anim-fade-up">
+      <p class="font-body text-xs uppercase tracking-widest mb-3" style="color: var(--accent-gold); letter-spacing: 0.3em;">Growth &amp; Recognition</p>
+      <h2 id="el-certs-heading" class="font-heading text-4xl md:text-5xl font-light" style="color: var(--text-primary);">Certificates</h2>
+      <div class="mx-auto mt-4" style="width: 60px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);"></div>
+     </div>
+     <div class="grid grid-cols-1 md:grid-cols-3 gap-8 anim-fade-up" style="transition-delay: 0.2s;"><!-- Certificate 1: Modern AI -->
+      <div class="cert-card botanical-card rounded-xl overflow-hidden" style="background: var(--surface); border: 1px solid rgba(184,150,90,0.15);">
+       <div class="relative h-44 w-full bg-gradient-to-br from-[#1a2e1a] to-[#0f1a0f]"><img src="assets/modern1.png" alt="Modern AI Certificate" loading="lazy" class="project-image" onerror="this.style.display='none'; this.parentElement.querySelector('.fallback-svg').style.display='flex';">
+        <div class="fallback-svg project-img-placeholder hidden">
+         <svg width="70" height="70" viewbox="0 0 70 70" fill="none" style="position: relative; z-index: 2;"><rect x="10" y="8" width="50" height="54" rx="3" stroke="#b8965a" stroke-width="1.2" opacity="0.5" /> <circle cx="35" cy="28" r="8" stroke="#b8965a" stroke-width="1" opacity="0.4" /> <path d="M35 20v16M27 28h16" stroke="#b8965a" stroke-width="0.8" opacity="0.3" /> <line x1="18" y1="45" x2="52" y2="45" stroke="#b8965a" stroke-width="0.8" opacity="0.3" /> <line x1="22" y1="50" x2="48" y2="50" stroke="#b8965a" stroke-width="0.8" opacity="0.25" /> <line x1="26" y1="55" x2="44" y2="55" stroke="#b8965a" stroke-width="0.8" opacity="0.2" />
+         </svg>
+        </div>
+       </div>
+       <div class="p-5 text-center">
+        <h3 class="font-heading text-lg font-semibold" style="color: var(--text-primary);">Modern AI Certificate</h3>
+        <p class="font-body text-xs mt-1" style="color: rgba(212,228,200,0.5);">CISCO</p>
+       </div>
+      </div><!-- Certificate 2: Workshop Appreciation -->
+      <div class="cert-card botanical-card rounded-xl overflow-hidden" style="background: var(--surface); border: 1px solid rgba(184,150,90,0.15);">
+       <div class="relative h-44 w-full bg-gradient-to-br from-[#1a2e1a] to-[#0f1a0f]"><img src="assets/stam.png" alt="Workshop Appreciation Certificate" loading="lazy" class="project-image" onerror="this.style.display='none'; this.parentElement.querySelector('.fallback-svg').style.display='flex';">
+        <div class="fallback-svg project-img-placeholder hidden">
+         <svg width="70" height="70" viewbox="0 0 70 70" fill="none" style="position: relative; z-index: 2;"><rect x="10" y="8" width="50" height="54" rx="3" stroke="#4a7c59" stroke-width="1.2" opacity="0.5" /> <path d="M35 18l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" stroke="#4a7c59" stroke-width="1" fill="none" opacity="0.4" /> <line x1="18" y1="45" x2="52" y2="45" stroke="#4a7c59" stroke-width="0.8" opacity="0.3" /> <line x1="22" y1="50" x2="48" y2="50" stroke="#4a7c59" stroke-width="0.8" opacity="0.25" /> <line x1="26" y1="55" x2="44" y2="55" stroke="#4a7c59" stroke-width="0.8" opacity="0.2" />
+         </svg>
+        </div>
+       </div>
+       <div class="p-5 text-center">
+        <h3 class="font-heading text-lg font-semibold" style="color: var(--text-primary);">Workshop Appreciation</h3>
+        <p class="font-body text-xs mt-1" style="color: rgba(212,228,200,0.5);">Sattam University – Smart Learning</p>
+       </div>
+      </div><!-- Certificate 3: Cybersecurity -->
+      <div class="cert-card botanical-card rounded-xl overflow-hidden" style="background: var(--surface); border: 1px solid rgba(184,150,90,0.15);">
+       <div class="relative h-44 w-full bg-gradient-to-br from-[#1a2e1a] to-[#0f1a0f]"><img src="assets/syp1.png" alt="Cybersecurity Certificate" loading="lazy" class="project-image" onerror="this.style.display='none'; this.parentElement.querySelector('.fallback-svg').style.display='flex';">
+        <div class="fallback-svg project-img-placeholder hidden">
+         <svg width="70" height="70" viewbox="0 0 70 70" fill="none" style="position: relative; z-index: 2;"><rect x="10" y="8" width="50" height="54" rx="3" stroke="#b8965a" stroke-width="1.2" opacity="0.5" /> <path d="M35 16L22 22v10c0 8.5 5.5 14 13 17 7.5-3 13-8.5 13-17V22L35 16z" stroke="#b8965a" stroke-width="1" fill="none" opacity="0.4" /> <path d="M30 35l3 3 7-7" stroke="#b8965a" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.4" /> <line x1="22" y1="50" x2="48" y2="50" stroke="#b8965a" stroke-width="0.8" opacity="0.25" /> <line x1="26" y1="55" x2="44" y2="55" stroke="#b8965a" stroke-width="0.8" opacity="0.2" />
+         </svg>
+        </div>
+       </div>
+       <div class="p-5 text-center">
+        <h3 class="font-heading text-lg font-semibold" style="color: var(--text-primary);">Cybersecurity Certificate</h3>
+        <p class="font-body text-xs mt-1" style="color: rgba(212,228,200,0.5);">CISCO</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Vine divider -->
+   <div class="vine-divider w-full"></div><!-- ==================== FOOTER SECTION ==================== -->
+   <footer id="footer" class="w-full relative py-20 px-6" style="min-height: 300px;">
+    <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, transparent 0%, rgba(74,124,89,0.06) 100%);"></div>
+    <div class="relative z-10 text-center max-w-2xl mx-auto anim-fade-up"><!-- Decorative leaves -->
+     <div class="flex justify-center gap-3 mb-8">
+      <svg width="30" height="40" viewbox="0 0 30 40" style="transform: rotate(-15deg);"><path d="M15 0 C5 10 0 24 15 40 C30 24 25 10 15 0Z" fill="#4a7c59" opacity="0.2" />
+      </svg>
+      <svg width="24" height="34" viewbox="0 0 24 34" style="transform: rotate(5deg);"><path d="M12 0 C4 8 0 20 12 34 C24 20 20 8 12 0Z" fill="#b8965a" opacity="0.18" />
+      </svg>
+      <svg width="30" height="40" viewbox="0 0 30 40" style="transform: rotate(15deg);"><path d="M15 0 C5 10 0 24 15 40 C30 24 25 10 15 0Z" fill="#4a7c59" opacity="0.2" />
+      </svg>
+     </div>
+     <p id="el-footer-text" class="font-heading text-2xl md:text-3xl font-light" style="color: var(--text-primary);">Designed By Nory F</p>
+     <div class="mx-auto my-6" style="width: 40px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);"></div>
+     <p class="font-body text-xs tracking-widest uppercase" style="color: rgba(212,228,200,0.3); letter-spacing: 0.3em;">A Digital Garden Portfolio</p>
+  <a href="mailto:nafd31995@outlook.com?subject=Portfolio%20Contact&body=Hello%20Nory%20F,%0A%0AI%20would%20like%20to%20contact%20you%20regarding:%0A%0A-%20Project%20Inquiry%0A-%20Collaboration%0A-%20Job%20Opportunity%0A-%20Other:%0A%0APlease%20provide%20details%20below:%0A%0A"
+   class="font-body text-xs tracking-widest uppercase"
+   style="color: rgba(212,228,200,0.3); letter-spacing: 0.3em;">
+   nafd31995@outlook.com
+</a>
+     <!-- Bottom vine decoration -->
+     <div class="flex justify-center mt-10">
+      <svg width="120" height="30" viewbox="0 0 120 30" fill="none"><path d="M0 15 C20 15 25 5 40 5 C55 5 55 25 70 25 C85 25 85 5 100 5 C110 5 115 15 120 15" stroke="#4a7c59" stroke-width="1" opacity="0.2" /> <circle cx="40" cy="5" r="2" fill="#4a7c59" opacity="0.15" /> <circle cx="70" cy="25" r="2" fill="#b8965a" opacity="0.15" /> <circle cx="100" cy="5" r="2" fill="#4a7c59" opacity="0.15" />
+      </svg>
+     </div>
+    </div>
+   </footer>
+  </div>
+  <script>
+    // ==================== ELEMENT SDK ====================
+    const defaultConfig = {
+      hero_title: 'Digital Botanical Garden',
+      hero_subtitle: 'Software Developer · Cultivating Code in a Digital Garden',
+      hero_quote: 'The best error message is the one that never shows up.',
+      hero_quote_author: 'Thomas Fuchs',
+      hero_gpa: '4.97 / 5',
+      hero_major: 'Programming & Computer Science',
+      skills_heading: 'Skills',
+      projects_heading: 'Projects',
+      certs_heading: 'Certificates',
+      footer_text: 'Designed By Nory F',
+      background_color: '#0a0f0a',
+      surface_color: '#141e14',
+      text_color: '#d4e4c8',
+      accent_color: '#4a7c59',
+      gold_color: '#b8965a',
+      font_family: 'Cormorant Garamond',
+      font_size: 16
+    };
+
+    function applyConfig(config) {
+      const c = Object.assign({}, defaultConfig, config);
+
+      // Text content updates
+      const titleEl = document.getElementById('el-hero-title');
+      if (titleEl) titleEl.textContent = c.hero_title;
+
+      const subtitleEl = document.getElementById('el-hero-subtitle');
+      if (subtitleEl) subtitleEl.textContent = c.hero_subtitle;
+
+      const quoteEl = document.getElementById('el-hero-quote');
+      if (quoteEl) quoteEl.textContent = c.hero_quote;
+
+      const authorEl = document.getElementById('el-hero-quote-author');
+      if (authorEl) authorEl.textContent = c.hero_quote_author;
+
+      const gpaEl = document.getElementById('el-hero-gpa');
+      if (gpaEl) gpaEl.textContent = c.hero_gpa;
+
+      const majorEl = document.getElementById('el-hero-major');
+      if (majorEl) majorEl.textContent = c.hero_major;
+
+      const skillsEl = document.getElementById('el-skills-heading');
+      if (skillsEl) skillsEl.textContent = c.skills_heading;
+
+      const projEl = document.getElementById('el-projects-heading');
+      if (projEl) projEl.textContent = c.projects_heading;
+
+      const certsEl = document.getElementById('el-certs-heading');
+      if (certsEl) certsEl.textContent = c.certs_heading;
+
+      const footerEl = document.getElementById('el-footer-text');
+      if (footerEl) footerEl.textContent = c.footer_text;
+
+      // Color updates
+      document.documentElement.style.setProperty('--bg-deep', c.background_color);
+      document.documentElement.style.setProperty('--surface', c.surface_color);
+      document.documentElement.style.setProperty('--text-primary', c.text_color);
+      document.documentElement.style.setProperty('--accent-green', c.accent_color);
+      document.documentElement.style.setProperty('--accent-gold', c.gold_color);
+
+      document.body.style.background = c.background_color;
+      document.body.style.color = c.text_color;
+
+      // Font updates
+      const headingFont = c.font_family + ", 'Cormorant Garamond', serif";
+      document.querySelectorAll('.font-heading').forEach(el => {
+        el.style.fontFamily = headingFont;
+      });
+
+      // Font size scaling
+      const base = c.font_size;
+      if (titleEl) titleEl.style.fontSize = (base * 3) + 'px';
+      if (subtitleEl) subtitleEl.style.fontSize = (base * 1.05) + 'px';
+      if (skillsEl) skillsEl.style.fontSize = (base * 2.8) + 'px';
+      if (projEl) projEl.style.fontSize = (base * 2.8) + 'px';
+      if (certsEl) certsEl.style.fontSize = (base * 2.8) + 'px';
+      if (footerEl) footerEl.style.fontSize = (base * 1.6) + 'px';
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig: defaultConfig,
+        onConfigChange: async (config) => {
+          applyConfig(config);
+        },
+        mapToCapabilities: (config) => {
+          const c = Object.assign({}, defaultConfig, config);
+          return {
+            recolorables: [
+              {
+                get: () => c.background_color,
+                set: (v) => { c.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+              },
+              {
+                get: () => c.surface_color,
+                set: (v) => { c.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+              },
+              {
+                get: () => c.text_color,
+                set: (v) => { c.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+              },
+              {
+                get: () => c.accent_color,
+                set: (v) => { c.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+              },
+              {
+                get: () => c.gold_color,
+                set: (v) => { c.gold_color = v; window.elementSdk.setConfig({ gold_color: v }); }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => c.font_family,
+              set: (v) => { c.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+            },
+            fontSizeable: {
+              get: () => c.font_size,
+              set: (v) => { c.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+            }
+          };
+        },
+        mapToEditPanelValues: (config) => {
+          const c = Object.assign({}, defaultConfig, config);
+          return new Map([
+            ['hero_title', c.hero_title],
+            ['hero_subtitle', c.hero_subtitle],
+            ['hero_quote', c.hero_quote],
+            ['hero_quote_author', c.hero_quote_author],
+            ['hero_gpa', c.hero_gpa],
+            ['hero_major', c.hero_major],
+            ['skills_heading', c.skills_heading],
+            ['projects_heading', c.projects_heading],
+            ['certs_heading', c.certs_heading],
+            ['footer_text', c.footer_text]
+          ]);
+        }
+      });
+    }
+
+    // ==================== SCROLL ANIMATIONS ====================
+    const wrapper = document.getElementById('app-wrapper');
+
+    // Intersection observer for fade-in animations
+    const animObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15, root: wrapper });
+
+    document.querySelectorAll('.anim-fade-up, .anim-scale-in').forEach(el => {
+      animObserver.observe(el);
+    });
+
+    // Navigation dots logic
+    const sections = ['hero', 'skills', 'projects', 'certificates', 'footer'];
+    const navDots = document.querySelectorAll('.nav-dot');
+
+    navDots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        const sectionId = dot.getAttribute('data-section');
+        const target = document.getElementById(sectionId);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // Update active nav dot on scroll
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          navDots.forEach(dot => {
+            dot.classList.toggle('active', dot.getAttribute('data-section') === id);
+          });
+        }
+      });
+    }, { threshold: 0.35, root: wrapper });
+
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) sectionObserver.observe(el);
+    });
+
+    // Stagger animation delays for skill and project cards
+    document.querySelectorAll('.botanical-card').forEach((card, i) => {
+      card.style.transitionDelay = (i * 0.1) + 's';
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cdfafbac656fc43',t:'MTc3MTEwNDgzMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
